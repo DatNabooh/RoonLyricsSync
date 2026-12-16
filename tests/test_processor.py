@@ -137,6 +137,38 @@ def test_both_mode_with_synced_tags_writes_only_sidecar():
     assert ".lrc" in outcome.action
 
 
+def test_force_rewrites_existing_synced_with_synced():
+    provider = FakeProvider("A", synced=True, result=LyricsResult("A", synced=SYNCED))
+    outcome = run(make_track(tag_lyrics="[00:01.00] old"), [provider], force_rewrite=True)
+    assert outcome.status == ResultStatus.SYNCED
+    assert "remplace les paroles synchronisées existantes" in outcome.action
+
+
+def test_force_never_downgrades_synced_to_plain():
+    lrclib = FakeProvider("LRCLIB", synced=True, bundles=True, result=LyricsResult("LRCLIB", plain=PLAIN))
+    genius = FakeProvider("Genius", result=LyricsResult("Genius", plain=PLAIN))
+    outcome = run(make_track(tag_lyrics="[00:01.00] old"), [lrclib, genius], force_rewrite=True)
+    assert outcome.status == ResultStatus.NOT_FOUND
+    assert "existantes conservées" in outcome.action
+    assert genius.calls == []
+
+
+def test_force_rewrites_existing_plain_with_plain():
+    provider = FakeProvider("Genius", result=LyricsResult("Genius", plain=PLAIN))
+    outcome = run(make_track(tag_lyrics="Wrong lyrics"), [provider], force_rewrite=True)
+    assert outcome.status == ResultStatus.PLAIN
+    assert "remplace les paroles brutes" in outcome.action
+
+
+def test_force_in_both_mode_writes_plain_only_where_allowed():
+    plain = FakeProvider("A", synced=True, bundles=True, result=LyricsResult("A", plain=PLAIN))
+    track = make_track(tag_lyrics="[00:01.00] old", sidecar_path="C:/music/Artist - Song.txt", sidecar_lyrics="Old")
+    outcome = run(track, [plain], force_rewrite=True, output_mode="both")
+    assert outcome.status == ResultStatus.PLAIN
+    assert "tag" not in outcome.action
+    assert "Artist - Song.txt" in outcome.action
+
+
 def test_missing_metadata_is_not_searched():
     provider = FakeProvider("A", synced=True, result=LyricsResult("A", synced=SYNCED))
     outcome = run(make_track(artist=""), [provider])

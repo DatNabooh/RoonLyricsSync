@@ -25,6 +25,7 @@ class AppConfig:
     plain_extension: str = ".txt"
     dry_run: bool = True
     ignore_instrumental: bool = True
+    force_rewrite: bool = False
     language: str = "auto"
 
     lrclib_enabled: bool = True

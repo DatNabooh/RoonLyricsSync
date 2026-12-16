@@ -190,10 +190,15 @@ class SyncTab(QWidget):
         self.plain_ext_combo.setToolTip(tr("Extension des fichiers externes pour les paroles non synchronisées"))
         self.dry_run_check = QCheckBox(tr("Mode simulation (Dry Run) — aucun fichier modifié"))
         self.instrumental_check = QCheckBox(tr("Ignorer les pistes instrumentales"))
+        self.force_check = QCheckBox(tr("Forcer la réécriture des paroles existantes"))
+        self.force_check.setToolTip(
+            tr("Les paroles synchronisées ne sont jamais remplacées par des paroles brutes.")
+        )
         options_form.addRow(tr("Mode de sortie :"), self.mode_combo)
         options_form.addRow(tr("Fichier brut :"), self.plain_ext_combo)
         options_form.addRow(self.dry_run_check)
         options_form.addRow(self.instrumental_check)
+        options_form.addRow(self.force_check)
 
         top.addWidget(folders_box, 3)
         top.addWidget(options_box, 2)
@@ -286,6 +291,7 @@ class SyncTab(QWidget):
         self.plain_ext_combo.currentIndexChanged.connect(self._store_options)
         self.dry_run_check.toggled.connect(self._on_dry_run_toggled)
         self.instrumental_check.toggled.connect(self._store_options)
+        self.force_check.toggled.connect(self._store_options)
         self.analyse_btn.clicked.connect(lambda: self._start(process=False))
         self.start_btn.clicked.connect(lambda: self._start(process=True))
         self.stop_btn.clicked.connect(self._stop)
@@ -301,6 +307,7 @@ class SyncTab(QWidget):
         folders = list(c.folders)
         output_mode, plain_extension = c.output_mode, c.plain_extension
         dry_run, ignore_instrumental = c.dry_run, c.ignore_instrumental
+        force_rewrite = c.force_rewrite
         try:
             for folder in folders:
                 self.folder_list.add_folder(folder)
@@ -308,6 +315,7 @@ class SyncTab(QWidget):
             self.plain_ext_combo.setCurrentIndex(max(self.plain_ext_combo.findData(plain_extension), 0))
             self.dry_run_check.setChecked(dry_run)
             self.instrumental_check.setChecked(ignore_instrumental)
+            self.force_check.setChecked(force_rewrite)
         finally:
             self._loading = False
         self._on_mode_changed()
@@ -322,6 +330,7 @@ class SyncTab(QWidget):
         c.plain_extension = self.plain_ext_combo.currentData()
         c.dry_run = self.dry_run_check.isChecked()
         c.ignore_instrumental = self.instrumental_check.isChecked()
+        c.force_rewrite = self.force_check.isChecked()
 
     def _save_config(self):
         try:
@@ -363,6 +372,7 @@ class SyncTab(QWidget):
             self.mode_combo,
             self.dry_run_check,
             self.instrumental_check,
+            self.force_check,
             self.export_csv_btn,
             self.export_txt_btn,
         ):
@@ -399,14 +409,14 @@ class SyncTab(QWidget):
                 )
                 return
             if not self.config.dry_run:
-                answer = QMessageBox.question(
-                    self,
-                    APP_NAME,
-                    tr(
-                        "Le mode simulation est désactivé : les fichiers audio et/ou les fichiers externes "
-                        "seront modifiés.\n\nContinuer ?"
-                    ),
+                message = tr(
+                    "Le mode simulation est désactivé : les fichiers audio et/ou les fichiers externes "
+                    "seront modifiés.\n\nContinuer ?"
                 )
+                if self.config.force_rewrite:
+                    message = tr("La réécriture forcée est activée : les paroles existantes seront remplacées.") \
+                        + "\n\n" + message
+                answer = QMessageBox.question(self, APP_NAME, message)
                 if answer != QMessageBox.StandardButton.Yes:
                     return
 

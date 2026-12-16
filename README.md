@@ -23,6 +23,7 @@ RoonLyricsSync scans your music folders, looks up lyrics online (synced line-by-
   - Tracks that already have synced lyrics are skipped.
   - Plain lyrics are only replaced when a synced version is found.
   - Instrumentals are detected and skipped.
+  - **Force rewrite** (optional) re-fetches and replaces existing lyrics, but synced lyrics are never replaced by plain ones.
 - **Output modes:** embedded tags (recommended for Roon), external `.lrc` / `.txt` files, or both.
 - **Built for large libraries:** recursive scan, drag and drop of folders, parallel lookups with a configurable per-source rate limit and automatic retries (HTTP 429 / 5xx).
 - **Reporting:** a live table with colour-coded results, a before/after lyrics preview (double-click a row), and an export of not-found tracks to CSV or TXT.
@@ -101,7 +102,8 @@ RoonLyricsSync analyse vos dossiers de musique et récupère les paroles en lign
 - Règles par défaut :
   - les pistes déjà synchronisées sont ignorées ;
   - des paroles brutes ne sont remplacées que par une version synchronisée ;
-  - les morceaux instrumentaux sont détectés et ignorés.
+  - les morceaux instrumentaux sont détectés et ignorés ;
+  - l'option **Forcer la réécriture** remplace les paroles existantes, sans jamais remplacer des paroles synchronisées par des brutes.
 - Interface en français ou en anglais : la langue du système est détectée automatiquement et peut être changée dans les Paramètres.
 
 **Installation :** téléchargez la dernière version sur la [page Releases](https://github.com/DatNabooh/RoonLyricsSync/releases), décompressez l'archive et lancez `RoonLyricsSync.exe`. L'exécutable n'est pas signé : Windows SmartScreen peut afficher un avertissement au premier lancement (« Informations complémentaires » → « Exécuter quand même »).

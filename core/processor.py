@@ -199,7 +199,10 @@ def _process(
         target: classify(track.tag_lyrics if target == TARGET_TAGS else track.sidecar_lyrics)
         for target in targets_for(config.output_mode)
     }
-    pending = {target: state for target, state in states.items() if state != LyricsKind.SYNCED}
+    if config.force_rewrite:
+        pending = dict(states)
+    else:
+        pending = {target: state for target, state in states.items() if state != LyricsKind.SYNCED}
     if not pending:
         return TrackOutcome(ResultStatus.SKIPPED, "—", tr("Ignoré : paroles synchronisées déjà présentes"))
 
@@ -215,7 +218,13 @@ def _process(
         message = tr("Aucune source de paroles active")
         return TrackOutcome(ResultStatus.ERROR, tr("Erreur"), message, reason=message)
 
-    want_plain = any(state == LyricsKind.NONE for state in pending.values())
+    # Forcé ou non, des paroles synchronisées ne sont jamais remplacées par des brutes.
+    plain_targets = {
+        target
+        for target, state in pending.items()
+        if state == LyricsKind.NONE or (config.force_rewrite and state == LyricsKind.PLAIN)
+    }
+    want_plain = bool(plain_targets)
     search = search_lyrics(track, providers, want_plain, config.ignore_instrumental, cancel)
     warnings = search.warnings + search.errors
 
@@ -242,8 +251,8 @@ def _process(
             return TrackOutcome(
                 ResultStatus.NOT_FOUND,
                 tr("Introuvable"),
-                tr("Aucune version synchronisée — paroles brutes conservées"),
-                reason=tr("Aucune version synchronisée trouvée (paroles brutes existantes conservées)"),
+                tr("Aucune version synchronisée — paroles existantes conservées"),
+                reason=tr("Aucune version synchronisée trouvée (paroles existantes conservées)"),
                 warnings=warnings,
             )
         return TrackOutcome(
@@ -256,9 +265,7 @@ def _process(
 
     found_label = kind_label(found.kind)
     to_write = [
-        target
-        for target, state in pending.items()
-        if found.kind == LyricsKind.SYNCED or state == LyricsKind.NONE
+        target for target in pending if found.kind == LyricsKind.SYNCED or target in plain_targets
     ]
     if not to_write:
         return TrackOutcome(
@@ -309,7 +316,10 @@ def _process(
                 provider=found.provider,
             ),
         )
-        if any(pending[target] == LyricsKind.PLAIN for target in to_write):
+        replaced = {pending[target] for target in to_write}
+        if LyricsKind.SYNCED in replaced:
+            action += tr(" — remplace les paroles synchronisées existantes")
+        elif LyricsKind.PLAIN in replaced:
             action += tr(" — remplace les paroles brutes")
 
     status = ResultStatus.SYNCED if found.kind == LyricsKind.SYNCED else ResultStatus.PLAIN

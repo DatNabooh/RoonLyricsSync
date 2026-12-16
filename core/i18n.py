@@ -44,9 +44,9 @@ EN = {
     "Aucune source de paroles active": "No active lyrics source",
     "Ignoré : piste instrumentale ({provider})": "Skipped: instrumental track ({provider})",
     "Recherche impossible : {details}": "Search failed: {details}",
-    "Aucune version synchronisée — paroles brutes conservées": "No synced version — plain lyrics kept",
-    "Aucune version synchronisée trouvée (paroles brutes existantes conservées)":
-        "No synced version found (existing plain lyrics kept)",
+    "Aucune version synchronisée — paroles existantes conservées": "No synced version — existing lyrics kept",
+    "Aucune version synchronisée trouvée (paroles existantes conservées)":
+        "No synced version found (existing lyrics kept)",
     "Aucune modification": "No change",
     "Aucune parole trouvée sur les sources actives": "No lyrics found on the active sources",
     "Ignoré : paroles brutes déjà présentes (aucune version synchronisée)":
@@ -58,6 +58,7 @@ EN = {
     "Écrit": "Written",
     "{kind}, {count} lignes, {provider}": "{kind}, {count} lines, {provider}",
     " — remplace les paroles brutes": " — replaces plain lyrics",
+    " — remplace les paroles synchronisées existantes": " — replaces existing synced lyrics",
     "{action} | Échec : {reason}": "{action} | Failed: {reason}",
     "Échec : {reason}": "Failed: {reason}",
     "Erreur inattendue ({error})": "Unexpected error ({error})",
@@ -159,6 +160,11 @@ EN = {
         "File extension for external unsynced lyrics",
     "Mode simulation (Dry Run) — aucun fichier modifié": "Simulation mode (Dry Run) — no file modified",
     "Ignorer les pistes instrumentales": "Skip instrumental tracks",
+    "Forcer la réécriture des paroles existantes": "Force rewrite of existing lyrics",
+    "Les paroles synchronisées ne sont jamais remplacées par des paroles brutes.":
+        "Synced lyrics are never replaced by plain lyrics.",
+    "La réécriture forcée est activée : les paroles existantes seront remplacées.":
+        "Force rewrite is on: existing lyrics will be replaced.",
     "Mode de sortie :": "Output mode:",
     "Fichier brut :": "Plain lyrics file:",
     "Analyser": "Scan",
